@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>SL Stock Profit Calculator with Broker Commission</title>
+    
+    <!-- PWA Support -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0055a4">
+    
+    <!-- iOS specific meta tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="SL Stock Profit Calculator">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Android/Windows meta tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    
+    <!-- Additional meta tags for better app integration -->
+    <meta name="application-name" content="SL Stock Profit Calculator">
+    <meta name="msapplication-TileColor" content="#0055a4">
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/6.6.6/css/flag-icons.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0055a4 0%, #003d7a 100%);
+            min-height: 100vh;
+            padding: 5px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        /* Header with PWA optimized styling */
+        .header {
+            background: white;
+            border-radius: 12px 12px 0 0;
+            padding: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        h1 {
+            color: #0055a4;
+            font-size: clamp(0.9rem, 3.5vw, 1.3rem);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        h1 i {
+            font-size: clamp(0.9rem, 3.5vw, 1.2rem);
+            color: #ff5722;
+        }
+        
+        .sri-lanka-flag {
+            font-size: clamp(0.9rem, 3.5vw, 1.3rem);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+            white-space: nowrap;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        
+        /* Updated help button: icon + "How to use?" text */
+        .help-btn {
+            background: #ff5722;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: clamp(0.7rem, 2.8vw, 0.9rem);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(255, 87, 34, 0.3);
+            white-space: nowrap;
+        }
+        
+        .help-btn:hover {
+            transform: scale(1.05);
+            background: #d84315;
+        }
+        
+        .help-btn i {
+            font-size: 0.9em;
+        }
+        
+        .commission-info {
+            background: #ffeb3b;
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 16px;
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+        
+        .currency-info {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 4px 8px;
+            border-radius: 16px;
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            margin-top: 4px;
+            margin-right: 5px;
+            white-space: nowrap;
+        }
+        
+        /* Input Row with Clear Button */
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            position: relative;
+        }
+        
+        .input-row .input-cell {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .clear-input-btn {
+            background: #ff5722;
+            color: white;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            opacity: 0.8;
+            flex-shrink: 0;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .clear-input-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        /* Improved input styling to prevent unwanted selection */
+        .input-cell {
+            width: 100%;
+            padding: 4px 3px;
+            border: 2px solid #ffeb3b;
+            border-radius: 4px;
+            font-size: clamp(0.55rem, 2vw, 0.8rem);
+            background: #ffffe0;
+            transition: all 0.3s;
+            min-width: 0;
+            -webkit-touch-callout: none;
+            -webkit-user-select: auto;
+            user-select: auto;
+            caret-color: #ff5722;
+        }
+        
+        .input-cell:focus {
+            border-color: #ff5722;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 87, 34, 0.2);
+            background: white;
+        }
+        
+        /* Remove default number input spinners */
+        .input-cell::-webkit-outer-spin-button,
+        .input-cell::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .input-cell[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        
+        /* Placeholder styling */
+        .input-cell::placeholder {
+            color: #999;
+            opacity: 0.5;
+            font-size: clamp(0.5rem, 1.8vw, 0.7rem);
+        }
+        
+        .label-cell {
+            font-weight: 600;
+            color: #555;
+            font-size: clamp(0.5rem, 1.8vw, 0.75rem);
+            white-space: nowrap;
+        }
+        
+        .profit-cell {
+            color: #27ae60;
+            font-weight: 600;
+            font-size: clamp(0.5rem, 1.8vw, 0.75rem);
+        }
+        
+        .loss-cell {
+            color: #e74c3c;
+            font-weight: 600;
+            font-size: clamp(0.5rem, 1.8vw, 0.75rem);
+        }
+        
+        /* Tables Container - Always side by side with scaling */
+        .tables-container {
+            display: flex;
+            flex-direction: row;
+            gap: 4px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            width: 100%;
+        }
+        
+        .table-wrapper {
+            flex: 0 0 50%;
+            width: 50%;
+            overflow: visible;
+        }
+        
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            table-layout: auto;
+            font-size: clamp(0.55rem, 2vw, 0.75rem);
+        }
+        
+        .excel-table th {
+            background: #f0f8ff;
+            padding: 4px 2px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            color: #0055a4;
+            font-size: clamp(0.5rem, 1.8vw, 0.7rem);
+            white-space: nowrap;
+        }
+        
+        .excel-table td {
+            padding: 4px 2px;
+            border: 1px solid #ddd;
+            word-break: break-word;
+        }
+        
+        .excel-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #0055a4;
+            padding-bottom: 2px;
+            border-bottom: 2px solid #ff5722;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .section-title i {
+            color: #ff5722;
+        }
+        
+        /* Specific styling for Cost and Proceeds cells */
+        .cost-bg {
+            background-color: #dc3545 !important;  /* red background */
+            color: #000000 !important;              /* black text */
+            font-weight: 600;
+        }
+        
+        .proceeds-bg {
+            background-color: #28a745 !important;  /* green background */
+            color: #000000 !important;              /* black text */
+            font-weight: 600;
+        }
+        
+        /* Ensure text remains black in these cells */
+        .cost-bg span, .proceeds-bg span,
+        .cost-bg .profit-cell, .proceeds-bg .loss-cell,
+        .cost-bg .label-cell, .proceeds-bg .label-cell {
+            color: #000000 !important;
+        }
+        
+        /* Override any inherited colors */
+        #costOfPurchase.cost-bg, #salesProceeds.proceeds-bg {
+            color: #000000 !important;
+        }
+        
+        /* NEW: profit value background green, text black - applied ONLY to net profit cell */
+        .profit-value-bg {
+            background-color: #28a745 !important;  /* same green as proceeds-bg */
+            color: #000000 !important;
+            font-weight: 600;
+        }
+        
+        /* Remove summary section */
+        
+        /* Formula boxes - Compact (no longer used but keep if needed elsewhere) */
+        .formula-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+            justify-content: space-between;
+        }
+        
+        .formula-box {
+            background: #f0f8ff;
+            padding: 5px 8px;
+            border-radius: 6px;
+            flex: 1 1 auto;
+            min-width: 120px;
+        }
+        
+        .formula-box div:first-child {
+            font-size: clamp(0.5rem, 1.8vw, 0.7rem);
+            color: #666;
+        }
+        
+        .formula-box div:last-child {
+            font-size: clamp(0.6rem, 2.2vw, 0.8rem);
+            font-weight: 600;
+        }
+        
+        /* Calculate Button - PWA Optimized */
+        .calculate-btn {
+            position: fixed;
+            bottom: max(10px, env(safe-area-inset-bottom));
+            right: max(10px, env(safe-area-inset-right));
+            background: linear-gradient(135deg, #ff5722 0%, #d84315 100%);
+            color: white;
+            border: none;
+            width: clamp(45px, 10vw, 60px);
+            height: clamp(45px, 10vw, 60px);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: clamp(1rem, 3.5vw, 1.5rem);
+            box-shadow: 0 5px 25px rgba(255, 87, 34, 0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .calculate-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 30px rgba(255, 87, 34, 0.5);
+        }
+        
+        .calculate-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Modal Styles - Responsive */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+            padding: 10px;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(30px);
+            transition: transform 0.4s;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #0055a4 0%, #003d7a 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .modal-header h3 {
+            font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .modal-header h3 i {
+            color: #ff5722;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .modal-body {
+            padding: 12px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: clamp(0.7rem, 2.8vw, 0.95rem);
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #0055a4;
+        }
+        
+        .result-value.profit {
+            color: #27ae60;
+        }
+        
+        .result-value.loss {
+            color: #e74c3c;
+        }
+        
+        .commission-note {
+            background: #ffeb3b;
+            color: #333;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: clamp(0.65rem, 2.5vw, 0.8rem);
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        /* Help Modal */
+        .help-modal-body {
+            padding: 12px;
+        }
+        
+        .help-section {
+            margin-bottom: 12px;
+        }
+        
+        .help-section h4 {
+            color: #0055a4;
+            margin-bottom: 4px;
+            font-size: clamp(0.8rem, 3.2vw, 1rem);
+        }
+        
+        .help-section p {
+            font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        /* PWA specific styles */
+        @media (display-mode: standalone) {
+            body {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+                padding-left: env(safe-area-inset-left);
+                padding-right: env(safe-area-inset-right);
+            }
+            
+            .header {
+                padding-top: max(10px, env(safe-area-inset-top));
+            }
+            
+            .calculate-btn {
+                bottom: max(10px, env(safe-area-inset-bottom));
+                right: max(10px, env(safe-area-inset-right));
+            }
+        }
+        
+        /* Very small screens - extreme scaling */
+        @media (max-width: 360px) {
+            .excel-table {
+                font-size: 0.5rem;
+            }
+            
+            .excel-table th,
+            .excel-table td {
+                padding: 3px 1px;
+            }
+            
+            .input-cell {
+                padding: 3px 2px;
+                font-size: 0.5rem;
+            }
+            
+            .clear-input-btn {
+                width: 18px;
+                height: 18px;
+                font-size: 0.5rem;
+            }
+            
+            .currency-info,
+            .commission-info {
+                padding: 3px 6px;
+                font-size: 0.55rem;
+            }
+            
+            .label-cell,
+            .profit-cell,
+            .loss-cell {
+                font-size: 0.45rem;
+            }
+        }
+        
+        /* Extra small screens - maximum scaling */
+        @media (max-width: 280px) {
+            .excel-table {
+                font-size: 0.4rem;
+            }
+            
+            .input-cell {
+                font-size: 0.45rem;
+                padding: 2px 1px;
+            }
+            
+            .clear-input-btn {
+                width: 16px;
+                height: 16px;
+                font-size: 0.4rem;
+            }
+            
+            .label-cell,
+            .profit-cell,
+            .loss-cell {
+                font-size: 0.4rem;
+            }
+            
+            .section-title {
+                font-size: 0.6rem;
+            }
+        }
+        
+        /* Landscape orientation */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .tables-container {
+                padding: 5px;
+            }
+            
+            .header {
+                position: relative;
+            }
+            
+            .calculate-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                bottom: 8px;
+                right: 8px;
+            }
+            
+            .modal {
+                max-height: 90vh;
+            }
+            
+            .excel-table {
+                font-size: 0.5rem;
+            }
+        }
+        
+        /* Tablet and medium screens - moderate scaling */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .container {
+                max-width: 100%;
+                padding: 0 5px;
+            }
+            
+            .excel-table {
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* Large screens - normal scaling */
+        @media (min-width: 1025px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            .tables-container {
+                padding: 15px;
+            }
+            
+            .excel-table {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: max(10px, env(safe-area-inset-top));
+            right: max(10px, env(safe-area-inset-right));
+            left: max(10px, env(safe-area-inset-left));
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 4000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+            max-width: 280px;
+            margin: 0 auto;
+            font-size: clamp(0.7rem, 2.8vw, 0.9rem);
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        @media (max-width: 480px) {
+            .notification {
+                left: 10px;
+                right: 10px;
+                max-width: none;
+                text-align: center;
+            }
+        }
+        
+        .notification.success {
+            background: #27ae60;
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        .notification.warning {
+            background: #f39c12;
+        }
+        
+        .notification.info {
+            background: #0055a4;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Touch-friendly improvements */
+        .input-cell,
+        button {
+            touch-action: manipulation;
+        }
+        
+        button {
+            min-height: 30px;
+            min-width: 30px;
+        }
+        
+        .clear-input-btn {
+            min-height: 18px;
+            min-width: 18px;
+        }
+        
+        /* Prevent zoom on input focus for iOS */
+        @supports (-webkit-touch-callout: none) {
+            .input-cell {
+                font-size: 16px;
+            }
+        }
+        
+        /* Ensure tables stay side by side */
+        .table-wrapper {
+            min-width: 0;
+        }
+        
+        /* Custom cursor styling for better UX */
+        .input-cell {
+            cursor: text;
+        }
+        
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with PWA optimizations -->
+        <div class="header">
+            <div class="header-top">
+                <h1>
+                    <span class="fi fi-lk sri-lanka-flag"></span>
+                    SL Stock Profit Calculator By CN
+                </h1>
+                <div class="header-actions">
+                    <button class="refresh-btn" id="refreshBtn">
+                        <i class="fas fa-undo-alt"></i> Reset
+                    </button>
+                    <!-- Help button with text: How to use? -->
+                    <button class="help-btn" id="helpBtn">
+                        <i class="fas fa-question-circle"></i> How to use
+                    </button>
+                </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                <div class="currency-info">
+                    <i class="fas fa-money-bill-wave"></i>
+                    LKR (Rs.)
+                </div>
+
+            </div>
+        </div>
+        
+        <!-- Tables Container - Always side by side -->
+        <div class="tables-container">
+            <!-- Left Table - Main Calculation -->
+            <div class="table-wrapper">
+                <div class="section-title">
+                    <i class="fas fa-calculator"></i> Company
+                </div>
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>LKR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label-cell">Buy @</td>
+                            <td>
+                                <div class="input-row">
+                                    <input type="number" id="buyPrice" class="input-cell" step="0.1" min="0" placeholder="0" inputmode="decimal">
+                                    <button class="clear-input-btn" onclick="clearInput('buyPrice')" title="Clear"><i class="fas fa-times"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Qty</td>
+                            <td>
+                                <div class="input-row">
+                                    <input type="number" id="quantity" class="input-cell" step="1" min="0" placeholder="0" inputmode="numeric">
+                                    <button class="clear-input-btn" onclick="clearInput('quantity')" title="Clear"><i class="fas fa-times"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Sell @</td>
+                            <td>
+                                <div class="input-row">
+                                    <input type="number" id="sellPrice" class="input-cell" step="0.1" min="0" placeholder="0" inputmode="decimal">
+                                    <button class="clear-input-btn" onclick="clearInput('sellPrice')" title="Clear"><i class="fas fa-times"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Cost</td>
+                            <!-- Background red, text black -->
+                            <td id="costOfPurchase" class="loss-cell cost-bg">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Proceeds</td>
+                            <!-- Background green, text black -->
+                            <td id="salesProceeds" class="profit-cell proceeds-bg">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Net Profit</td>
+                            <!-- Background green for profit (only this cell), text black; class updated dynamically -->
+                            <td id="netProfit" class="profit-cell">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Profit %</td>
+                            <td id="profitPercent" class="profit-cell">0.0%</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">Break Even</td>
+                            <td id="breakEven" class="label-cell">0.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Right Table - Percentage Targets -->
+            <div class="table-wrapper">
+                <div class="section-title">
+                    <i class="fas fa-percent"></i> Targets
+                </div>
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th>%</th>
+                            <th>Sell</th>
+                            <th>Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="label-cell">+5%</td>
+                            <td class="profit-cell" id="profit5Price">0.0</td>
+                            <td class="profit-cell" id="profit5Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">+10%</td>
+                            <td class="profit-cell" id="profit10Price">0.0</td>
+                            <td class="profit-cell" id="profit10Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">+15%</td>
+                            <td class="profit-cell" id="profit15Price">0.0</td>
+                            <td class="profit-cell" id="profit15Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">+20%</td>
+                            <td class="profit-cell" id="profit20Price">0.0</td>
+                            <td class="profit-cell" id="profit20Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">+25%</td>
+                            <td class="profit-cell" id="profit25Price">0.0</td>
+                            <td class="profit-cell" id="profit25Amount">0.0</td>
+                        </tr>
+                        <tr style="background: #fff3e0;">
+                            <td class="label-cell">BE</td>
+                            <td class="label-cell" id="breakEvenTarget">0.0</td>
+                            <td class="label-cell">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">-5%</td>
+                            <td class="loss-cell" id="loss5Price">0.0</td>
+                            <td class="loss-cell" id="loss5Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">-10%</td>
+                            <td class="loss-cell" id="loss10Price">0.0</td>
+                            <td class="loss-cell" id="loss10Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">-15%</td>
+                            <td class="loss-cell" id="loss15Price">0.0</td>
+                            <td class="loss-cell" id="loss15Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">-20%</td>
+                            <td class="loss-cell" id="loss20Price">0.0</td>
+                            <td class="loss-cell" id="loss20Amount">0.0</td>
+                        </tr>
+                        <tr>
+                            <td class="label-cell">-25%</td>
+                            <td class="loss-cell" id="loss25Price">0.0</td>
+                            <td class="loss-cell" id="loss25Amount">0.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Investment Section (Summary removed) -->
+        <div style="background: white; border-radius: 0 0 12px 12px; padding: 8px; margin-top: 2px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); text-align: center;">
+            <div class="commission-note" style="margin-top: 0;">
+                <i class="fas fa-percent"></i> Commission: 1.12% on buy & sell
+            </div>
+        </div>
+    </div>
+    
+    <!-- Calculate Button -->
+    <button class="calculate-btn" id="calculateBtn">
+        <i class="fas fa-calculator"></i>
+    </button>
+    
+    <!-- Results Modal -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-chart-pie"></i>
+                    Detailed Results
+                </h3>
+                <button class="close-btn" id="closeResultModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="result-item">
+                    <span class="result-label">Buy Price:</span>
+                    <span class="result-value" id="modalBuyPrice">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Quantity:</span>
+                    <span class="result-value" id="modalQuantity">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Sell Price:</span>
+                    <span class="result-value" id="modalSellPrice">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Purchase Cost:</span>
+                    <span class="result-value" id="modalPurchaseCost">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Commission (Buy):</span>
+                    <span class="result-value" id="modalCommissionBuy">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Total Cost:</span>
+                    <span class="result-value" id="modalCostOfPurchase">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Sales Value:</span>
+                    <span class="result-value" id="modalSalesValue">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Commission (Sell):</span>
+                    <span class="result-value" id="modalCommissionSell">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Net Proceeds:</span>
+                    <span class="result-value" id="modalSalesProceeds">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Net Profit:</span>
+                    <span class="result-value" id="modalNetProfit">Rs. 0.0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Profit %:</span>
+                    <span class="result-value" id="modalProfitPercent">0.0%</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Break Even:</span>
+                    <span class="result-value" id="modalBreakEven">Rs. 0.0</span>
+                </div>
+                
+                <div class="commission-note">
+                    <i class="fas fa-percent"></i> Broker Commission: 1.12% on both buy and sell
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-info-circle"></i>
+                    How to Use
+                </h3>
+                <button class="close-btn" id="closeHelpModal">&times;</button>
+            </div>
+            <div class="help-modal-body">
+                <div class="help-section">
+                    <h4><i class="fas fa-calculator"></i> Profit Calculator</h4>
+                    <p>Enter Buying Price, Quantity, and Selling Price. All calculations include 1.12% broker commission for both buying and selling.</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-percent"></i> Percentage Targets</h4>
+                    <p>Shows selling prices for 5% to 25% profit/loss targets.</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-undo-alt"></i> Reset Button</h4>
+                    <p>Click the green "Reset" button to clear all inputs to zero.</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-times"></i> Clear Buttons</h4>
+                    <p>Each input has an orange button to clear that specific field.</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-check-circle"></i> Break Even</h4>
+                    <p>When selling price equals break even price, cost and proceeds are equal, showing net profit as 0.0</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-edit"></i> Easy Input</h4>
+                    <p>Just tap any input field and start typing - the placeholder "0" disappears automatically.</p>
+                </div>
+                
+                <div class="help-section">
+                    <h4><i class="fas fa-mobile-alt"></i> Responsive Design</h4>
+                    <p>Tables stay side by side on all devices with automatic scaling to fit your screen.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Commission rate from Excel (1.12% = 0.0112)
+    const COMMISSION_RATE = 0.0112;
+    
+    // Default values (all zeros) - but we will set inputs to empty string for placeholder
+    const DEFAULT_VALUES = {
+        buyPrice: '',
+        quantity: '',
+        sellPrice: ''
+    };
+
+    // DOM Elements
+    const buyPrice = document.getElementById('buyPrice');
+    const quantity = document.getElementById('quantity');
+    const sellPrice = document.getElementById('sellPrice');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const helpBtn = document.getElementById('helpBtn');
+    const calculateBtn = document.getElementById('calculateBtn');
+    
+    // Modals
+    const resultModal = document.getElementById('resultModal');
+    const closeResultModal = document.getElementById('closeResultModal');
+    const helpModal = document.getElementById('helpModal');
+    const closeHelpModal = document.getElementById('closeHelpModal');
+
+    // Format number with commas and exactly 1 decimal place
+    function formatNumber(value) {
+        // Handle negative values properly
+        const roundedValue = Math.round(value * 10) / 10;
+        return roundedValue.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatCurrency(value) {
+        return 'Rs. ' + formatNumber(value);
+    }
+
+    // Round to 1 decimal place for consistent calculations
+    function roundToOne(value) {
+        return Math.round(value * 10) / 10;
+    }
+
+    // Clear individual input
+    window.clearInput = function(inputId) {
+        const input = document.getElementById(inputId);
+        input.value = '';
+        calculateAll();
+        // Don't focus after clear to prevent selection menu
+    };
+
+    // Reset to default values (empty strings to show placeholders)
+    function resetToDefaults() {
+        buyPrice.value = DEFAULT_VALUES.buyPrice;      // empty string
+        quantity.value = DEFAULT_VALUES.quantity;      // empty string
+        sellPrice.value = DEFAULT_VALUES.sellPrice;    // empty string
+        calculateAll();
+        showNotification('All values cleared', 'success');
+    }
+
+    // Show notification
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    // Calculate all values with commission
+    function calculateAll() {
+        const buy = parseFloat(buyPrice.value) || 0;
+        const qty = parseInt(quantity.value) || 0;
+        const sell = parseFloat(sellPrice.value) || 0;
+        
+        // Calculate purchase cost with commission
+        const purchaseValue = roundToOne(buy * qty);
+        const commissionBuy = roundToOne(purchaseValue * COMMISSION_RATE);
+        const costOfPurchase = roundToOne(purchaseValue + commissionBuy);
+        
+        // Calculate sales proceeds with commission
+        const salesValue = roundToOne(sell * qty);
+        const commissionSell = roundToOne(salesValue * COMMISSION_RATE);
+        const salesProceeds = roundToOne(salesValue - commissionSell);
+        
+        // Calculate break even sell price correctly
+        const breakEvenSell = costOfPurchase > 0 && qty > 0 ? 
+            roundToOne(costOfPurchase / (qty * (1 - COMMISSION_RATE))) : 0;
+        
+        // Calculate net profit
+        let netProfit = roundToOne(salesProceeds - costOfPurchase);
+        let profitPercent = 0;
+        
+        // Check if user entered the break-even price (within 0.05 tolerance)
+        if (breakEvenSell > 0 && Math.abs(sell - breakEvenSell) < 0.05) {
+            // Force cost of purchase and sales proceeds to be equal at break-even
+            const adjustedValue = roundToOne((costOfPurchase + salesProceeds) / 2);
+            document.getElementById('costOfPurchase').textContent = formatNumber(adjustedValue);
+            document.getElementById('salesProceeds').textContent = formatNumber(adjustedValue);
+            netProfit = 0;
+            profitPercent = 0;
+        } else {
+            // Calculate profit percentage normally
+            if (costOfPurchase > 0) {
+                profitPercent = (netProfit / costOfPurchase) * 100;
+            }
+            
+            // Update main table with calculated values
+            document.getElementById('costOfPurchase').textContent = formatNumber(costOfPurchase);
+            document.getElementById('salesProceeds').textContent = formatNumber(salesProceeds);
+        }
+        
+        // Update Net Profit cell: apply green background (profit-value-bg) if profit >=0, else loss-cell (red text)
+        const netProfitCell = document.getElementById('netProfit');
+        netProfitCell.textContent = formatNumber(netProfit);
+        if (netProfit >= 0) {
+            netProfitCell.className = 'profit-value-bg'; // green bg, black text
+        } else {
+            netProfitCell.className = 'loss-cell'; // red text, no bg
+        }
+        
+        // Format profit percentage with proper sign
+        const profitPercentFormatted = formatNumber(profitPercent) + '%';
+        document.getElementById('profitPercent').textContent = profitPercentFormatted;
+        document.getElementById('profitPercent').className = netProfit >= 0 ? 'profit-cell' : 'loss-cell';
+        document.getElementById('breakEven').textContent = formatNumber(breakEvenSell);
+        
+        // Calculate percentage targets based on break-even price
+        const percentages = [5, 10, 15, 20, 25];
+        
+        percentages.forEach(p => {
+            // Profit targets - keep default profit-cell styling (green text only, no background)
+            const profitMultiplier = 1 + (p / 100);
+            const profitSellPrice = roundToOne(breakEvenSell * profitMultiplier);
+            const profitSalesValue = roundToOne(profitSellPrice * qty);
+            const profitCommissionSell = roundToOne(profitSalesValue * COMMISSION_RATE);
+            const profitSalesProceeds = roundToOne(profitSalesValue - profitCommissionSell);
+            let profitAmount = roundToOne(profitSalesProceeds - costOfPurchase);
+            
+            // Fix floating point issues for profit targets
+            if (Math.abs(profitAmount) < 0.05) profitAmount = 0;
+            
+            document.getElementById(`profit${p}Price`).textContent = formatNumber(profitSellPrice);
+            const profitAmountCell = document.getElementById(`profit${p}Amount`);
+            profitAmountCell.textContent = formatNumber(profitAmount);
+            profitAmountCell.className = 'profit-cell'; // green text only
+            
+            // Loss targets - keep loss-cell styling (red text only)
+            const lossMultiplier = 1 - (p / 100);
+            const lossSellPrice = roundToOne(breakEvenSell * lossMultiplier);
+            const lossSalesValue = roundToOne(lossSellPrice * qty);
+            const lossCommissionSell = roundToOne(lossSalesValue * COMMISSION_RATE);
+            const lossSalesProceeds = roundToOne(lossSalesValue - lossCommissionSell);
+            let lossAmount = roundToOne(lossSalesProceeds - costOfPurchase);
+            
+            // Fix floating point issues for loss targets
+            if (Math.abs(lossAmount) < 0.05) lossAmount = 0;
+            
+            document.getElementById(`loss${p}Price`).textContent = formatNumber(lossSellPrice);
+            document.getElementById(`loss${p}Amount`).textContent = formatNumber(lossAmount);
+            // loss amount cells remain default (red text, no background)
+        });
+        
+        document.getElementById('breakEvenTarget').textContent = formatNumber(breakEvenSell);
+        
+        return { netProfit, profitPercent, costOfPurchase, salesProceeds, commissionBuy, commissionSell, breakEvenSell };
+    }
+
+    // Show results modal
+    function showResults() {
+        const buy = parseFloat(buyPrice.value) || 0;
+        const qty = parseInt(quantity.value) || 0;
+        const sell = parseFloat(sellPrice.value) || 0;
+        
+        const purchaseValue = roundToOne(buy * qty);
+        const commissionBuy = roundToOne(purchaseValue * COMMISSION_RATE);
+        const costOfPurchase = roundToOne(purchaseValue + commissionBuy);
+        
+        const salesValue = roundToOne(sell * qty);
+        const commissionSell = roundToOne(salesValue * COMMISSION_RATE);
+        const salesProceeds = roundToOne(salesValue - commissionSell);
+        
+        // Calculate break even sell price correctly
+        const breakEvenSell = costOfPurchase > 0 && qty > 0 ? 
+            roundToOne(costOfPurchase / (qty * (1 - COMMISSION_RATE))) : 0;
+        
+        let netProfit = roundToOne(salesProceeds - costOfPurchase);
+        let profitPercent = 0;
+        
+        // Check if user entered the break-even price (within 0.05 tolerance)
+        if (breakEvenSell > 0 && Math.abs(sell - breakEvenSell) < 0.05) {
+            netProfit = 0;
+            profitPercent = 0;
+        } else {
+            // Calculate profit percentage normally
+            if (costOfPurchase > 0) {
+                profitPercent = (netProfit / costOfPurchase) * 100;
+            }
+        }
+        
+        document.getElementById('modalBuyPrice').textContent = formatCurrency(buy);
+        document.getElementById('modalQuantity').textContent = qty.toLocaleString();
+        document.getElementById('modalSellPrice').textContent = formatCurrency(sell);
+        document.getElementById('modalPurchaseCost').textContent = formatCurrency(purchaseValue);
+        document.getElementById('modalCommissionBuy').textContent = formatCurrency(commissionBuy);
+        document.getElementById('modalCostOfPurchase').textContent = formatCurrency(costOfPurchase);
+        document.getElementById('modalSalesValue').textContent = formatCurrency(salesValue);
+        document.getElementById('modalCommissionSell').textContent = formatCurrency(commissionSell);
+        document.getElementById('modalSalesProceeds').textContent = formatCurrency(salesProceeds);
+        
+        // Apply profit/loss class to net profit
+        const modalNetProfit = document.getElementById('modalNetProfit');
+        modalNetProfit.textContent = formatCurrency(netProfit);
+        modalNetProfit.className = 'result-value ' + (netProfit >= 0 ? 'profit' : 'loss');
+        
+        document.getElementById('modalProfitPercent').textContent = formatNumber(profitPercent) + '%';
+        document.getElementById('modalProfitPercent').className = 'result-value ' + (netProfit >= 0 ? 'profit' : 'loss');
+        document.getElementById('modalBreakEven').textContent = formatCurrency(breakEvenSell);
+        
+        resultModal.classList.add('active');
+    }
+
+    // Event Listeners - Removed onclick and onfocus selection
+    buyPrice.addEventListener('input', calculateAll);
+    quantity.addEventListener('input', calculateAll);
+    sellPrice.addEventListener('input', calculateAll);
+    
+    refreshBtn.addEventListener('click', resetToDefaults);
+    
+    helpBtn.addEventListener('click', () => {
+        helpModal.classList.add('active');
+    });
+    
+    closeHelpModal.addEventListener('click', () => {
+        helpModal.classList.remove('active');
+    });
+    
+    calculateBtn.addEventListener('click', showResults);
+    
+    closeResultModal.addEventListener('click', () => {
+        resultModal.classList.remove('active');
+    });
+    
+    resultModal.addEventListener('click', (e) => {
+        if (e.target === resultModal) {
+            resultModal.classList.remove('active');
+        }
+    });
+
+    helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) {
+            helpModal.classList.remove('active');
+        }
+    });
+
+    // Close modals with Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            resultModal.classList.remove('active');
+            helpModal.classList.remove('active');
+        }
+    });
+
+    // Handle orientation change
+    window.addEventListener('orientationchange', function() {
+        // Small delay to ensure layout updates
+        setTimeout(calculateAll, 100);
+    });
+
+    // Initialize with empty strings to show placeholders (like page load)
+    // This matches DEFAULT_VALUES which are empty strings
+    resetToDefaults(); // This sets inputs to empty and calls calculateAll
+</script>
+
+<script async id="netlify-rum-container" src="/.netlify/scripts/rum" data-netlify-rum-site-id="32760603-8fe8-400e-806c-1bcd0c959c17" data-netlify-deploy-branch="" data-netlify-deploy-context="production" data-netlify-cwv-token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzaXRlX2lkIjoiMzI3NjA2MDMtOGZlOC00MDBlLTgwNmMtMWJjZDBjOTU5YzE3IiwiYWNjb3VudF9pZCI6IjY4MzdjOGM4MTc1ZGM0MjVjMDRhZmUyMiIsImRlcGxveV9pZCI6IjY5YjMwMzRjN2QzMWRjM2U5M2QyOGU3OCIsImlzc3VlciI6Im5mc2VydmVyIn0.h_4S40ApOyhjpA40jRTby_umURvzj8sYtFqjoPnq328"></script></body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>SL Stock Calculator | KP</title>
+
+    <!-- User Requested Fonts: Poppins and Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/6.6.6/css/flag-icons.min.css">
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="app-background">
+        <!-- Abstract glowing orbs for glassmorphism background effect -->
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-layout">
+        <main class="main-content">
+            <!-- Header and Branding -->
+            <header class="glass-header">
+                <div class="brand">
+                    <img src="KP Logo.png" alt="KP Logo" class="brand-logo"
+                        onerror="this.onerror=null; this.src=''; this.alt='KP'; this.classList.add('fallback-logo');">
+                </div>
+                <div class="header-actions">
+                    <div class="currency-badge"><span class="fi fi-lk"></span> LKR (Rs.)</div>
+                    <button class="action-btn outline-red" id="resetBtn"><i class="fas fa-undo"></i> Reset</button>
+                    <button class="action-btn outline-blue" id="detailsBtn"><i class="fas fa-chart-pie"></i>
+                        Details</button>
+                </div>
+            </header>
+
+            <div class="glass-container">
+                <div class="commission-note">
+                    <i class="fas fa-percent"></i> <strong>Commission:</strong> 1.12% on buy & sell
+                </div>
+
+                <!-- Exact Tables Container format as requested -->
+                <div class="tables-container">
+
+                    <!-- Left Table - Main Calculation -->
+                    <div class="table-wrapper glass-panel">
+                        <div class="section-title">
+                            <i class="fas fa-calculator"></i> Company
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>LKR</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="label-cell">Buy @</td>
+                                    <td>
+                                        <div class="input-row">
+                                            <input type="number" id="buyPrice" class="input-cell" step="0.1" min="0"
+                                                placeholder="0" inputmode="decimal">
+                                            <button class="clear-input-btn" data-target="buyPrice"><i
+                                                    class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Qty</td>
+                                    <td>
+                                        <div class="input-row">
+                                            <input type="number" id="quantity" class="input-cell" step="1" min="0"
+                                                placeholder="0" inputmode="numeric">
+                                            <button class="clear-input-btn" data-target="quantity"><i
+                                                    class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Sell @</td>
+                                    <td>
+                                        <div class="input-row">
+                                            <input type="number" id="sellPrice" class="input-cell" step="0.1" min="0"
+                                                placeholder="0" inputmode="decimal">
+                                            <button class="clear-input-btn" data-target="sellPrice"><i
+                                                    class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Cost</td>
+                                    <td id="costOfPurchase" class="value-cell">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Proceeds</td>
+                                    <td id="salesProceeds" class="value-cell">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Net Profit/Loss</td>
+                                    <td id="netProfit" class="value-cell profit-loss-outline">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Profit %</td>
+                                    <td id="profitPercent" class="value-cell">0.0%</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell">Break Even</td>
+                                    <td id="breakEven" class="value-cell neutral">0.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Right Table - Percentage Targets -->
+                    <div class="table-wrapper glass-panel">
+                        <div class="section-title">
+                            <i class="fas fa-percent"></i> Targets
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>%</th>
+                                    <th>Sell</th>
+                                    <th>Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Profits -->
+                                <tr>
+                                    <td class="label-cell text-green">+5%</td>
+                                    <td id="targetSell_5" class="value-cell text-green">0.0</td>
+                                    <td id="targetProfit_5" class="value-cell text-green">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-green">+10%</td>
+                                    <td id="targetSell_10" class="value-cell text-green">0.0</td>
+                                    <td id="targetProfit_10" class="value-cell text-green">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-green">+15%</td>
+                                    <td id="targetSell_15" class="value-cell text-green">0.0</td>
+                                    <td id="targetProfit_15" class="value-cell text-green">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-green">+20%</td>
+                                    <td id="targetSell_20" class="value-cell text-green">0.0</td>
+                                    <td id="targetProfit_20" class="value-cell text-green">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-green">+25%</td>
+                                    <td id="targetSell_25" class="value-cell text-green">0.0</td>
+                                    <td id="targetProfit_25" class="value-cell text-green">0.0</td>
+                                </tr>
+                                <!-- Break Even -->
+                                <tr class="bg-neutral-highlight">
+                                    <td class="label-cell">BE</td>
+                                    <td id="targetSell_BE" class="value-cell neutral">0.0</td>
+                                    <td class="value-cell neutral">0.0</td>
+                                </tr>
+                                <!-- Losses -->
+                                <tr>
+                                    <td class="label-cell text-red">-5%</td>
+                                    <td id="targetSell_-5" class="value-cell text-red">0.0</td>
+                                    <td id="targetProfit_-5" class="value-cell text-red">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-red">-10%</td>
+                                    <td id="targetSell_-10" class="value-cell text-red">0.0</td>
+                                    <td id="targetProfit_-10" class="value-cell text-red">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-red">-15%</td>
+                                    <td id="targetSell_-15" class="value-cell text-red">0.0</td>
+                                    <td id="targetProfit_-15" class="value-cell text-red">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-red">-20%</td>
+                                    <td id="targetSell_-20" class="value-cell text-red">0.0</td>
+                                    <td id="targetProfit_-20" class="value-cell text-red">0.0</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-cell text-red">-25%</td>
+                                    <td id="targetSell_-25" class="value-cell text-red">0.0</td>
+                                    <td id="targetProfit_-25" class="value-cell text-red">0.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <!-- How to Use Section (Collapsible) -->
+                <div class="glass-panel how-to-use-section">
+                    <button class="section-title toggle-btn" id="howToUseToggle" aria-expanded="false">
+                        <span><i class="fas fa-info-circle"></i> How to Use</span>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </button>
+
+                    <div class="collapsible-content" id="howToUseContent">
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <h4><i class="fas fa-calculator text-blue"></i> Profit Calculator</h4>
+                                <p>Enter Buying Price, Quantity, and Selling Price. All calculations automatically
+                                    include the 1.12% CSE broker commission for both buying and selling.</p>
+                            </div>
+                            <div class="info-card">
+                                <h4><i class="fas fa-percent text-green"></i> Percentage Targets</h4>
+                                <p>Shows exact selling prices required for 5% to 25% absolute profit/loss targets based
+                                    on your initial buy price.</p>
+                            </div>
+                            <div class="info-card">
+                                <h4><i class="fas fa-undo text-red"></i> Reset Button</h4>
+                                <p>Click the "Reset" button in the top header to instantly clear all inputs and return
+                                    calculations to zero.</p>
+                            </div>
+                            <div class="info-card">
+                                <h4><i class="fas fa-times text-red"></i> Clear Action</h4>
+                                <p>Each individual input field features a quick-clear "X" button to erase just that
+                                    specific value.</p>
+                            </div>
+                            <div class="info-card">
+                                <h4><i class="fas fa-balance-scale"></i> Break Even</h4>
+                                <p>When your selling price aligns with the break-even price, the gross cost and net
+                                    proceeds are exactly equal, resolving Net Profit to 0.0.</p>
+                            </div>
+                            <div class="info-card">
+                                <h4><i class="fas fa-keyboard text-green"></i> Easy Input</h4>
+                                <p>Tap any input field and begin typing—the baseline "0" placeholder disappears
+                                    automatically.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Detailed Results Modal -->
+    <div class="modal-overlay" id="detailsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-pie"></i> Detailed Results</h3>
+                <button class="close-btn" id="closeDetailsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="result-item"><span class="result-label">Purchase Cost:</span><span class="result-value"
+                        id="modalPurchaseCost">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Commission (Buy):</span><span
+                        class="result-value text-red" id="modalCommissionBuy">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Total Cost:</span><span class="result-value"
+                        id="modalCostOfPurchase">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Sales Value:</span><span class="result-value"
+                        id="modalSalesValue">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Commission (Sell):</span><span
+                        class="result-value text-red" id="modalCommissionSell">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Net Proceeds:</span><span class="result-value"
+                        id="modalSalesProceeds">Rs. 0.0</span></div>
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
+                <div class="result-item"><span class="result-label">Net Profit:</span><span class="result-value"
+                        id="modalNetProfit">Rs. 0.0</span></div>
+                <div class="result-item"><span class="result-label">Profit %:</span><span class="result-value"
+                        id="modalProfitPercent">0.0%</span></div>
+                <div class="result-item"><span class="result-label">Break Even:</span><span class="result-value"
+                        id="modalBreakEven">Rs. 0.0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/calculators.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
